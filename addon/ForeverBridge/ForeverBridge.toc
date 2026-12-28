@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Forever Bridge
+## Notes: 只读采集本人角色数据（背包、任务、专业、天赋、历史记录等），写入 SavedVariables 供本机 Forever Bridge 服务读取；不记录其他玩家，不做任何自动操作。
+## Version: 1.0.0
+## SavedVariables: ForeverBridgeDB
+## OptionalDeps: Auctionator
+
+Core.lua
+Live.lua
+History.lua
+Collectors_Player.lua
+Collectors_Inventory.lua
+Collectors_Quests.lua
+Collectors_Professions.lua
+Collectors_Character.lua
+Collectors_Progress.lua
+Collectors_World.lua
+Commands.lua

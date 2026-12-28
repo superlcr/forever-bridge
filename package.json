@@ -1,0 +1,25 @@
+{
+  "name": "forever-bridge",
+  "version": "0.1.0",
+  "description": "Read-only World of Warcraft Forever character data bridge: Lua addon, Bun service, CLI, HTTP and MCP.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/superlcr/forever-bridge.git"
+  },
+  "type": "module",
+  "bin": {
+    "fb": "src/cli.ts"
+  },
+  "scripts": {
+    "fb": "bun src/cli.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "test:lua": "bun scripts/lua-check.ts",
+    "build": "bun scripts/build.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.0"
+  }
+}

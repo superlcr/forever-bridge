@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.bun-build
+.DS_Store
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.sqlite3
+.fb-data/
+tests/fixtures/real/
+*.log
