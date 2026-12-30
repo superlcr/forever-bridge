@@ -377,6 +377,7 @@ end)
 
 local currentInstance -- { instanceID, name, type, diff, diffName, maxPlayers } or false outside
 local lastZone
+local lastMapID
 
 local function readInstance()
   local inside, kind = ns.api("IsInInstance")
@@ -410,9 +411,10 @@ function ns.startInstance(initial)
   if initial and currentInstance then ns.addHist("instance", copy(currentInstance, { ev = "enter" })) end
 end
 
--- A subzone change is written only once the player has stayed in it this long. Walking along a border
--- (seen 2026-12-27 in Darnassus: 40 rows in 30 minutes) then leaves one row per real move. A new zone
--- is written at once, so instance and travel history keep their exact times.
+-- A zone or subzone change is written only once the player has stayed there this long. The client can
+-- alternate the area and subzone names while standing still (seen 2026-12-27 in Darnassus and 2026-12-30
+-- in Mount Hyjal: "海加尔峰" / "根源尖塔"). Only a map change is immediate. Rows keep the time of the
+-- first change seen.
 local ZONE_SETTLE = 5
 local pendingZone
 
@@ -438,6 +440,7 @@ local function seedLastZone()
     local sub = best.subzone
     if sub == best.zone then sub = nil end
     lastZone = best.zone .. "|" .. tostring(sub)
+    lastMapID = type(best.mapID) == "number" and best.mapID or nil
   end
 end
 
@@ -447,12 +450,14 @@ function ns.checkZone()
   if not zone then return end
   if key == lastZone then pendingZone = nil; return end
   local row = { mapID = ns.int(ns.api("C_Map.GetBestMapForUnit", "player")), zone = zone, subzone = subzone }
-  local lastName = lastZone and lastZone:match("^(.-)|")
-  if lastZone == nil or zone ~= lastName then
+  local mapID = ns.int(ns.api("C_Map.GetBestMapForUnit", "player"))
+  if lastZone == nil or (mapID ~= nil and lastMapID ~= nil and mapID ~= lastMapID) then
     pendingZone, lastZone = nil, key
+    lastMapID = mapID
     ns.addHist("zone", row)
     return
   end
+  if mapID ~= nil then lastMapID = mapID end
   local mine = { key = key, row = row, t = time() }
   pendingZone = mine
   ns.after(ZONE_SETTLE, function()

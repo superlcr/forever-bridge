@@ -493,7 +493,19 @@ do
   local n2 = 0; for _ in pairs(rows("zone")) do n2 = n2 + 1 end
   eq(n2 - n1, 0, "subzone = zone name counts as no subzone")
   check(n1 - n0 <= 1, "leaving the subzone writes at most one row")
-  W.subzone = home; mock.fire("ZONE_CHANGED"); mock.advance(7)
+W.subzone = home; mock.fire("ZONE_CHANGED"); mock.advance(7)
+-- The client can alternate area and subzone names while standing still (Mount Hyjal: 海加尔峰 / 根源尖塔).
+local altBefore = 0; for _ in pairs(rows("zone")) do altBefore = altBefore + 1 end
+local area, sub = W.zone, W.subzone
+for i = 1, 6 do
+  W.zone, W.subzone = area, (i % 2 == 1) and "根源尖塔" or ""
+  mock.fire("ZONE_CHANGED")
+  mock.advance(i % 3 + 1)
+end
+mock.advance(7)
+local altAfter = 0; for _ in pairs(rows("zone")) do altAfter = altAfter + 1 end
+check(altAfter - altBefore <= 1, "area/subzone name flapping writes at most one row")
+W.zone, W.subzone = area, sub; mock.fire("ZONE_CHANGED"); mock.advance(7)
 end
 
 -- Dungeon: enter, boss fight with damage meter, death, lockout, leave.
