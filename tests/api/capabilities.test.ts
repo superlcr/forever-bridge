@@ -265,6 +265,14 @@ describe("instances, activity", () => {
     expect(env.data.byZone.find((z: any) => z.zone === "赤脊山")).toBeDefined();
     expect(env.data.byLevel.map((l: any) => l.level).sort()).toEqual([41, 42]);
   });
+  test("timeline shows the bid amount when item details are unavailable", async () => {
+    const { bridge, ok } = setup();
+    const row = bridge.store.d.events.find(e => e.stream === "auction")!;
+    row.data = { ev: "bid", price: 7870 };
+    const env = await ok("activity.timeline", { streams: "auction" });
+    expect(env.data[0].summary).toContain("未知物品");
+    expect(env.data[0].summary).toContain("78s 70c");
+  });
   test("timeline merges streams with filters and summaries", async () => {
     const { ok } = setup();
     const env = await ok("activity.timeline", { streams: "loot,death", order: "asc" });

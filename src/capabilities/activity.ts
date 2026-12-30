@@ -184,7 +184,11 @@ export function summarize(e: EventRow): string {
     case "zone": return `进入 ${s(d.zone)}${d.subzone ? " - " + s(d.subzone) : ""}`;
     case "skillup": return `${s(d.skill)} ${s(d.from)}→${s(d.to)}`;
     case "rep": return `${s(d.name)} 声望 ${num(d.delta) !== null && num(d.delta)! >= 0 ? "+" : ""}${s(d.delta)}`;
-    case "auction": return `拍卖 ${s(d.ev)} 物品 ${s(d.id)}`;
+    case "auction": {
+      const item = d.id ? `物品 ${s(d.id)}` : s(d.name) || "未知物品";
+      const bid = d.ev === "bid" ? money(d.price) : null;
+      return `拍卖 ${d.ev === "bid" ? "竞价" : s(d.ev)} ${item}${bid ? `（${bid.gold}）` : ""}`;
+    }
     case "craft": return `制作 ${s(d.item || d.spell)} x${s(d.count ?? 1)}`;
     default: return str(d.ev) ?? e.stream;
   }
