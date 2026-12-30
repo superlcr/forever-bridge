@@ -675,6 +675,28 @@ local a1, a2 = h.matchFormat("%2$s的%1$d个", "老兵的3个")
 check(a1 == "3" and a2 == "老兵", "positional printf arguments")
 eq(h.matchFormat("你获得了物品：%s。", "朱迪获得了物品：[x]。"), nil, "third-person loot not matched")
 eq(h.itemString(mock.link(2589, "亚麻布", 1)), nil, "plain item has no item string")
+-- A won item can be delivered several seconds after the roll result.
+do
+  local link = mock.link(10221, "噩梦束带", 2)
+  local function win() chat("CHAT_MSG_LOOT", "你赢得了：" .. link, W.guid) end
+  local function receive() chat("CHAT_MSG_LOOT", "你获得了物品：" .. link .. "。", W.guid) end
+  win()
+  local seq = lastRow("loot").seq
+  eq(lastRow("loot").via, "roll", "delayed delivery starts with roll")
+  mock.advance(10)
+  chat("CHAT_MSG_LOOT", "你获得了物品：" .. mock.link(10221, "另一件束带", 2) .. "。", W.guid)
+  check(lastRow("loot").seq > seq, "different link with same ID is not suppressed")
+  seq = lastRow("loot").seq
+  receive()
+  eq(lastRow("loot").seq, seq, "ten-second receipt is not a second item")
+  receive()
+  check(lastRow("loot").seq > seq, "only one delayed receipt matches")
+  win()
+  seq = lastRow("loot").seq
+  mock.advance(16)
+  receive()
+  check(lastRow("loot").seq > seq, "expired win does not hide loot")
+end
 -- Ring buffer wraps at capacity.
 for i = 1, 75 do h.addHist("level", { level = i }) end
 local lv = me.hist.level

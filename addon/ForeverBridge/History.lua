@@ -179,8 +179,10 @@ ns.on("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, _, spellID)
   lastCast = { spell = ns.int(spellID), at = ns.now(), prof = ns.openProfession }
 end)
 
--- A roll win can be followed immediately by a separate personal receipt.
+-- Delivery may lag the roll by 10 s. Beyond the immediate window require
+-- the exact item link, not just its normalized item ID and modifiers.
 -- Match each win at most once; never merge two ordinary loot messages.
+local ROLL_RECEIPT_WINDOW = 15
 local pendingRolls = {}
 ns.on("CHAT_MSG_LOOT", function(_, msg, _, _, _, _, _, _, _, _, _, _, guid)
   -- Newer clients pass the looter GUID; a line about anyone else is dropped before parsing.
@@ -191,16 +193,17 @@ ns.on("CHAT_MSG_LOOT", function(_, msg, _, _, _, _, _, _, _, _, _, _, guid)
     local item = ns.itemString(link)
     for i = #pendingRolls, 1, -1 do
       local win = pendingRolls[i]
-      if not recent(win.at, 1) then
+      if not recent(win.at, ROLL_RECEIPT_WINDOW) then
         table.remove(pendingRolls, i)
-      elseif via == "self" and win.id == id and win.item == item and win.count == count then
+      elseif via == "self" and win.id == id and win.item == item and win.count == count
+          and (recent(win.at, 1) or win.link == link) then
         table.remove(pendingRolls, i)
         ns.schedule("bags", 1)
         return
       end
     end
     if via == "roll" then
-      pendingRolls[#pendingRolls + 1] = { at = ns.now(), id = id, item = item, count = count }
+      pendingRolls[#pendingRolls + 1] = { at = ns.now(), id = id, item = item, count = count, link = link }
     end
   end
   -- Items taken from a letter arrive as a pushed item; they are mail, not loot.
