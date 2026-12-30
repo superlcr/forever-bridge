@@ -224,12 +224,18 @@ do
   G.LOOT_ROLL_YOU_WON = "|HlootHistory:%d|h[拾取]|h：你赢得了：%s"
   if ns.resetPatterns then ns.resetPatterns() end
   chat("CHAT_MSG_LOOT", "|HlootHistory:102611459|h[拾取]|h：你赢得了：" .. mock.link(99001, "未缓存的戒指", 3) .. "", W.guid)
+  local rolled = lastRow("loot")
+  local receipt = "你获得了物品：" .. mock.link(99001, "未缓存的戒指", 3) .. "。"
+  chat("CHAT_MSG_LOOT", receipt, W.guid)
+  eq(lastRow("loot").seq, rolled.seq, "roll and its receipt count once")
   G.LOOT_ROLL_YOU_WON = fmt
   mock.advance(1)
   local won = lastRow("loot")
   eq(won.id, 99001, "roll won: item id from the link, not the history number")
   eq(won.via, "roll", "roll won via")
   eq(won.n, "未缓存的戒指", "name from the link when item info is not loaded")
+  chat("CHAT_MSG_LOOT", receipt, W.guid)
+  check(lastRow("loot").seq > rolled.seq, "another identical item is not suppressed")
 end
 eq(lastRow("money").ctx, "loot", "money from loot")
 eq(lastRow("money").delta, 135, "money delta")

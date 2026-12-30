@@ -179,11 +179,30 @@ ns.on("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, _, spellID)
   lastCast = { spell = ns.int(spellID), at = ns.now(), prof = ns.openProfession }
 end)
 
+-- A roll win can be followed immediately by a separate personal receipt.
+-- Match each win at most once; never merge two ordinary loot messages.
+local pendingRolls = {}
 ns.on("CHAT_MSG_LOOT", function(_, msg, _, _, _, _, _, _, _, _, _, _, guid)
   -- Newer clients pass the looter GUID; a line about anyone else is dropped before parsing.
   if ns.str(guid) and ns.guid and guid ~= ns.guid then return end
   local id, count, link, via = ns.parseOwnLoot(msg)
   if not id then return end
+  if via == "roll" or via == "self" then
+    local item = ns.itemString(link)
+    for i = #pendingRolls, 1, -1 do
+      local win = pendingRolls[i]
+      if not recent(win.at, 1) then
+        table.remove(pendingRolls, i)
+      elseif via == "self" and win.id == id and win.item == item and win.count == count then
+        table.remove(pendingRolls, i)
+        ns.schedule("bags", 1)
+        return
+      end
+    end
+    if via == "roll" then
+      pendingRolls[#pendingRolls + 1] = { at = ns.now(), id = id, item = item, count = count }
+    end
+  end
   -- Items taken from a letter arrive as a pushed item; they are mail, not loot.
   if via == "pushed" and (recent(hint.mail, 2) or ns.open.mail) then via = "mail" end
   -- Items bought from a merchant also arrive as pushed items; they are purchases, not loot.
