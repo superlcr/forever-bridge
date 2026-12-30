@@ -69,7 +69,9 @@ end
 -- The coin chat line ("You loot 5 Silver") can arrive after PLAYER_MONEY on the Forever client, which left
 -- dungeon coin loot as ctx=other (seen 2026-12-27). A gain therefore waits a moment for its explanation; the row
 -- keeps the time of the change. An open loot window also counts as loot.
-local MONEY_WAIT = 0.9
+-- A raid kill can print several coin lines at once; the first one may arrive more than a second after the
+-- money changed (seen 2026-12-30 in Mount Hyjal). Keep the row's time at the money change.
+local MONEY_WAIT = 2.5
 local lootOpen = false
 ns.on("LOOT_OPENED", function() lootOpen = true end)
 ns.on("LOOT_CLOSED", function() lootOpen = false; hint.lootClosed = ns.now() end)
@@ -88,7 +90,7 @@ ns.on("PLAYER_MONEY", function()
       -- Only an unexplained gain waits for a late coin line; it keeps the time of the change.
       local t = time()
       ns.after(MONEY_WAIT, function()
-        if recent(hint.lootMoney, 2) then row.ctx = "loot" end
+        if recent(hint.lootMoney, 3) then row.ctx = "loot" end
         ns.addHist("money", row, t)
       end)
     else

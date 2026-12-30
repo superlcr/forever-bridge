@@ -241,7 +241,7 @@ do
   W.money = W.money + 507
   mock.fire("PLAYER_MONEY")
   chat("CHAT_MSG_MONEY", "你拾取了" .. "5银币7铜币")
-  mock.advance(1)
+  mock.advance(3)
   eq(lastRow("money").delta, 507, "late coin line: delta")
   eq(lastRow("money").ctx, "loot", "coin line after PLAYER_MONEY is still loot")
   mock.advance(3)
@@ -249,8 +249,17 @@ do
   mock.fire("PLAYER_MONEY")
   mock.advance(0.7)
   chat("CHAT_MSG_MONEY", "你拾取了" .. "2银币94铜币。")
-  mock.advance(1)
+  mock.advance(3)
   eq(lastRow("money").ctx, "loot", "coin line with punctuation, 0.7 s late, is loot")
+  -- Raid kill: the coin line arrives 1.5 s after PLAYER_MONEY.
+  mock.advance(3)
+  W.money = W.money + 12227
+  mock.fire("PLAYER_MONEY")
+  mock.advance(1.5)
+  chat("CHAT_MSG_MONEY", "你拾取了" .. "1金币22银币27铜币")
+  mock.advance(3)
+  eq(lastRow("money").delta, 12227, "raid coin line: delta")
+  eq(lastRow("money").ctx, "loot", "coin line 1.5 s after PLAYER_MONEY is still loot")
 end
 
 -- Hidden auras while a boss fight hides them: the last snapshot stays, marked hidden.
