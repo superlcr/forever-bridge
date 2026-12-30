@@ -318,6 +318,13 @@ describe("economy, thirdparty, raw", () => {
     expect(sk.data.map((r: any) => [r.spell, r.name, r.learned, r.learnAt])).toEqual([[2963, "亚麻布卷", true, 1], [2964, null, false, 75]]);
     expect((await ok("thirdparty.skillup", { char: "莱恩", learned: false })).data).toHaveLength(1);
   });
+  test("instance log stays readable from rows stored under the pre-rename addon id", async () => {
+    const { bridge, ok } = setup();
+    const data = (bridge.store as any).d as { thirdParty: { addon: string }[] };
+    for (const row of data.thirdParty) if (row.addon === "instancelog") row.addon = "laininstancelog";
+    const log = await ok("thirdparty.instanceLog");
+    expect(log.data.entries).toHaveLength(2);
+  });
   test("raw.versions diff", async () => {
     const { ok } = setup();
     const list = await ok("raw.versions", { kind: "bags" });

@@ -5,9 +5,9 @@ import { luaToJs } from "../../lua/to-js.ts";
 import { entriesOf, int, isObj, str } from "../addon.ts";
 import type { LegacyInstanceLog, ThirdPartyReader } from "./types.ts";
 
-function instanceLogReader(file: string, variable: string, keyName: string): ThirdPartyReader {
+function instanceLogReader(addon: string, file: string, variable: string, keyName: string): ThirdPartyReader {
   return {
-  addon: "instancelog-legacy",
+  addon,
   file,
   scope: "account",
   names: [variable],
@@ -37,6 +37,6 @@ function instanceLogReader(file: string, variable: string, keyName: string): Thi
 }
 
 /** Current name. */
-export const instanceLogV2Reader = instanceLogReader("InstanceLog.lua", "InstanceLogDB", "db");
+export const instanceLogV2Reader = instanceLogReader("instancelog", "InstanceLog.lua", "InstanceLogDB", "db");
 /** The addon's previous name; stored under its own key so the two files never overwrite each other. */
-export const legacyInstanceLogReader = instanceLogReader("LainInstanceLog.lua", "LainInstanceLogDB", "db-legacy");
+export const legacyInstanceLogReader = instanceLogReader("instancelog-legacy", "LainInstanceLog.lua", "LainInstanceLogDB", "db-legacy");

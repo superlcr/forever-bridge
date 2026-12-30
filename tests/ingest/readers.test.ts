@@ -93,10 +93,14 @@ describe("questie and legacy instancelog fixtures", () => {
   });
   test("instance log after the rename (InstanceLog.lua / InstanceLogDB)", () => {
   const legacy = readFileSync(join(FIXTURES, "LegacyInstanceLog.lua"), "utf8").replace(/^LainInstanceLogDB =/m, "InstanceLogDB =");
-    const out = run(instanceLogV2Reader, legacy);
-    expect(instanceLogV2Reader.file).toBe("InstanceLog.lua");
+  const out = run(instanceLogV2Reader, legacy);
+  expect(instanceLogV2Reader.file).toBe("InstanceLog.lua");
     expect(out[0]!.key).toBe("ACC/db");
     expect(out[0]!.data).toMatchObject({ rule: { limit: 2, window: 60 }, entries: [{ name: "黑石深渊" }] });
+  });
+  test("instance log readers keep distinct addon ids", () => {
+    expect(instanceLogV2Reader.addon).toBe("instancelog");
+    expect(legacyInstanceLogReader.addon).toBe("instancelog-legacy");
   });
 });
 

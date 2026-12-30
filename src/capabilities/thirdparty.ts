@@ -53,8 +53,12 @@ export const thirdPartyCapabilities: Capability[] = [
     },
     params: { name: { type: "string", description: "副本名称子串 / instance name substring" } },
     handler(ctx, p) {
-      // Current InstanceLog first, then its legacy save.
-      const row = dbRow(ctx, "instancelog") ?? tpRows(ctx, "instancelog-legacy", (k) => keyTail(k) === "db-legacy")[0] ?? null;
+      // Current InstanceLog first, then its legacy saves. The legacy id was "laininstancelog" before the
+      // public rename, and rows stored under it must stay readable.
+      const row = dbRow(ctx, "instancelog")
+        ?? tpRows(ctx, "instancelog-legacy", (k) => keyTail(k) === "db-legacy")[0]
+        ?? tpRows(ctx, "laininstancelog", () => true)[0]
+        ?? null;
       if (!row) return notInstalled("instancelog", "InstanceLog（副本记）");
       const d = isObj(row.data) ? row.data : {};
       const char = ctx.char;
