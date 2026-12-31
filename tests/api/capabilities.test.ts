@@ -243,6 +243,16 @@ describe("instances, activity", () => {
     expect(env.data.lockouts.map((l: any) => l.expired)).toEqual([false, true]);
     expect(env.data.lockouts[0].bossesKilled).toBe(1);
   });
+  test("session display uses logout location only when no earlier zone exists", async () => {
+    const { bridge, ok } = setup();
+    const rows = bridge.store.d.events.filter(e => e.stream === "session");
+    delete rows[0]!.data.zone;
+    delete rows[2]!.data.zone;
+    rows[3]!.data.zone = "铁炉堡";
+    const { data } = await ok("activity.sessions", { order: "asc" });
+    expect(data[0]).toMatchObject({ zone: "暴风城", zoneSource: "logout" });
+    expect(data[1].zone).toBe("西部荒野");
+  });
   test("sessions derived with reload folded in", async () => {
     const { ok } = setup();
     const env = await ok("activity.sessions", { order: "asc" });

@@ -31,7 +31,9 @@ function noSessionWhy(_s: Streams, ctx: CapContext, p: Params): string {
 function sessionView(s: Session, b: Bucket) {
   return {
     start: iso(s.start), end: iso(s.end), startedBy: s.startedBy, endedBy: s.endedBy, durationSeconds: s.end - s.start, reloads: s.reloads,
-    startLevel: s.startLevel, endLevel: s.endLevel, zone: s.zone,
+    // Display only: never attribute the entire session to its final location in rate calculations.
+    startLevel: s.startLevel, endLevel: s.endLevel, zone: s.zone ?? s.logoutZone ?? null,
+    ...(!s.zone && s.logoutZone ? { zoneSource: "logout" } : {}),
     xp: b.xp, income: money(b.income), net: money(b.net),
     moneyChange: s.startMoney !== null && s.endMoney !== null ? money(s.endMoney - s.startMoney) : null,
   };

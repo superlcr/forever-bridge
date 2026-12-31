@@ -17,5 +17,5 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y luajit
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
-      - run: bun test
       - run: bun run test:lua
+      - run: bun test

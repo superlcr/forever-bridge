@@ -16,6 +16,7 @@ export interface Session {
   startLevel: number | null; endLevel: number | null;
   startMoney: number | null; endMoney: number | null;
   zone: string | null;
+  logoutZone?: string | null;
 }
 
 /** activity = timestamps of every event of the character, ascending (used to estimate missing logouts). */
@@ -48,6 +49,7 @@ export function deriveSessions(sessionRows: EventRow[], activity: number[]): Ses
       // exactly 0 with no money row explaining it is that bug, so the amount seen before is kept.
       if (num(e.data.money) === 0 && (open.endMoney ?? 0) > 0) e = { ...e, data: { ...e.data, money: open.endMoney } };
       update(open, e);
+      open.logoutZone = str(e.data.zone);
       open.end = e.t; open.endedBy = "logout";
       open = null;
     }
